@@ -2,6 +2,9 @@
 
 ## Before Installation
 
+- CloudStack repo check (RHEL family): `dnf repolist | grep cloudstack`
+- pass condition: CloudStack 4.22 repo is visible
+
 - CPU virtualization check: `egrep -c '(vmx|svm)' /proc/cpuinfo`
 - pass condition: output > `0`
 
@@ -17,6 +20,18 @@
 - Storage check: `findmnt /export/primary /export/secondary`
 - pass condition: both mount points visible and writable
 
+- Java runtime check: `java -version`
+- pass condition: Java 17 is active for CloudStack 4.22.x
+
+- SELinux baseline check: `getenforce`
+- pass condition: `Permissive` for this lab method
+
+- time sync check: `systemctl is-active chronyd || systemctl is-active chrony`
+- pass condition: NTP service is `active`
+
+- NFS export check: `showmount -e localhost`
+- pass condition: `/export/primary` and `/export/secondary` are exported
+
 ## After Management Installation
 
 - service check: `systemctl is-active cloudstack-management`
@@ -27,6 +42,9 @@
 
 - UI check: `curl -I http://<management-ip>:8080/client`
 - pass condition: HTTP response returned
+
+- DB tuning check: `grep -E 'innodb_rollback_on_timeout|innodb_lock_wait_timeout|max_connections|log_bin|binlog_format' /etc/my.cnf.d/mysql-server.cnf`
+- pass condition: all required CloudStack DB parameters are present
 
 ## After Agent Installation
 
@@ -39,6 +57,15 @@
 - libvirt check: `virsh -c qemu:///system list --all`
 - pass condition: command returns without connection error
 
+- QEMU VNC config check: `grep -E '^vnc_listen=0.0.0.0' /etc/libvirt/qemu.conf`
+- pass condition: VNC listen line is set as expected
+
+- libvirtd config check: `grep -E 'listen_tls=0|listen_tcp=1|auth_tcp=\"none\"|mdns_adv=0' /etc/libvirt/libvirtd.conf`
+- pass condition: required libvirt settings are present
+
+- libvirt socket activation check: `systemctl is-enabled libvirtd.socket || true`
+- pass condition: socket activation is masked/disabled when using daemon listen mode
+
 ## After Zone Setup
 
 - host status in UI
@@ -49,6 +76,9 @@
 
 - system VM deployment
 - pass condition: state reaches `Running`
+
+- SystemVM template check
+- pass condition: KVM SystemVM template is seeded and available
 
 ## After First Guest VM
 

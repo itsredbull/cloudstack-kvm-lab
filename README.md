@@ -4,6 +4,8 @@ A hands-on Apache CloudStack lab built on KVM/libvirt, focused on architecture, 
 
 This repository is not just an installation guide. It documents the design decisions, operational notes, and issues encountered while building a private cloud lab with CloudStack on a Linux host.
 
+The installation flow used here follows the Apache CloudStack `4.22` Quick Installation Guide and then adds real lab notes from deployment/troubleshooting.
+
 ## My Lab Environment
 
 This lab was built to simulate real VPS/cloud infrastructure.
@@ -18,7 +20,7 @@ This lab was built to simulate real VPS/cloud infrastructure.
 ## Lab Snapshot (2026-03-31)
 
 - Host OS: AlmaLinux 9
-- CloudStack: 4.19.x (management + agent)
+- CloudStack: 4.22.x LTS (management + agent)
 - Zone Type: Basic Zone
 - Physical NIC: `enp1s0`
 - Management bridge: `cloudbr0`
