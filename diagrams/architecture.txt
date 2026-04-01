@@ -1,0 +1,16 @@
++--------------------------------------------------+
+|                Physical Cloud Host               |
+|--------------------------------------------------|
+|  CloudStack Management Server                    |
+|  CloudStack Agent                                |
+|  KVM / libvirt                                   |
+|  Primary Storage                                 |
+|  Secondary Storage                               |
+|  Linux Bridges                                   |
++--------------------------------------------------+
+                |                     |
+                |                     |
+        +---------------+     +---------------+
+        |   System VM   |     |   Guest VMs   |
+        | VirtualRouter |     | Linux/Windows |
+        +---------------+     +---------------+

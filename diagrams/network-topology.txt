@@ -1,0 +1,13 @@
+                 Upstream Network
+                        |
+                  [ Physical NIC ]
+                        |
+                    [ cloudbr0 ]
+                    /         \
+                   /           \
+        [ Management / Public ] [ System VM ]
+                                   |
+                              [ Guest VMs ]
+
+Optional:
+[ cloudbr1 ] may be used for separate guest traffic
