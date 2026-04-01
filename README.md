@@ -4,6 +4,17 @@ A hands-on Apache CloudStack lab built on KVM/libvirt, focused on architecture, 
 
 This repository is not just an installation guide. It documents the design decisions, operational notes, and issues encountered while building a private cloud lab with CloudStack on a Linux host.
 
+## My Lab Environment
+
+This lab was built to simulate real VPS/cloud infrastructure.
+
+- CPU: AMD EPYC 7713
+- RAM: 512GB
+- Storage: NVMe
+- Hypervisor: KVM / libvirt
+- Deployment model: single-node CloudStack
+- Network approach: bridge-based networking
+
 ## Project Goals
 
 - Build a working CloudStack lab on KVM/libvirt
@@ -83,8 +94,8 @@ Current limitations:
 
 ## Next Steps
 
-- add diagrams
-- expand troubleshooting notes
-- document template preparation
+- replace text diagrams with visual diagrams
+- expand troubleshooting notes with real issue writeups
+- document template preparation in more depth
 - add automation with Ansible or Terraform
 - add monitoring and backup notes
