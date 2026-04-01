@@ -84,6 +84,16 @@ The goal of this design is to understand CloudStack fundamentals and infrastruct
 - [Troubleshooting](docs/09-troubleshooting.md)
 - [Future Improvements](docs/10-future-improvements.md)
 
+## How To Use This Repo
+
+Follow this order if you want to reproduce the lab:
+
+1. Start with [Host Preparation](docs/03-host-preparation.md).
+2. Continue with [Installation Notes](docs/04-installation-notes.md).
+3. Apply [Network Design](docs/05-network-design.md) and [Storage Design](docs/06-storage-design.md).
+4. Execute [Deployment Checklist](docs/08-deployment-checklist.md).
+5. Use [Troubleshooting](docs/09-troubleshooting.md) when host, system VM, or guest networking issues appear.
+
 ## Why this project matters
 
 This project demonstrates infrastructure-level skills:

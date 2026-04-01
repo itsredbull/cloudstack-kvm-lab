@@ -2,44 +2,68 @@
 
 ## Before Installation
 
-- verify CPU virtualization support: `egrep -c '(vmx|svm)' /proc/cpuinfo`
-- verify hostname and DNS: `hostname -f`, `getent hosts $(hostname -f)`
-- verify KVM and libvirt: `lsmod | grep kvm`, `systemctl is-active libvirtd`
-- verify bridge networking: `ip link show type bridge`, `bridge link`
-- verify storage path availability: `findmnt /export/primary /export/secondary`
+- CPU virtualization check: `egrep -c '(vmx|svm)' /proc/cpuinfo`
+- pass condition: output > `0`
+
+- Hostname and DNS check: `hostname -f`, `getent hosts $(hostname -f)`
+- pass condition: hostname resolves to management IP
+
+- KVM/libvirt check: `lsmod | grep kvm`, `systemctl is-active libvirtd`
+- pass condition: KVM modules loaded and `libvirtd` is `active`
+
+- Bridge check: `ip link show type bridge`, `bridge link`
+- pass condition: `cloudbr0` is up and physical NIC is attached to bridge
+
+- Storage check: `findmnt /export/primary /export/secondary`
+- pass condition: both mount points visible and writable
 
 ## After Management Installation
 
-- verify service status: `systemctl is-active cloudstack-management`
-- verify management logs are clean: `journalctl -u cloudstack-management -n 100`
-- verify UI availability: `curl -I http://<management-ip>:8080/client`
-- verify DB connectivity from service logs
+- service check: `systemctl is-active cloudstack-management`
+- pass condition: output `active`
+
+- log check: `journalctl -u cloudstack-management -n 100`
+- pass condition: no repeating fatal errors
+
+- UI check: `curl -I http://<management-ip>:8080/client`
+- pass condition: HTTP response returned
 
 ## After Agent Installation
 
-- verify agent status: `systemctl is-active cloudstack-agent`
-- verify agent log heartbeat: `journalctl -u cloudstack-agent -n 100`
-- verify libvirt connectivity: `virsh -c qemu:///system list --all`
-- verify host registration in CloudStack UI
+- service check: `systemctl is-active cloudstack-agent`
+- pass condition: output `active`
+
+- agent log check: `journalctl -u cloudstack-agent -n 100`
+- pass condition: no libvirt socket failure loop
+
+- libvirt check: `virsh -c qemu:///system list --all`
+- pass condition: command returns without connection error
 
 ## After Zone Setup
 
-- verify network offering selection matches Basic Zone model
-- verify primary storage in UI shows `Up`
-- verify secondary storage in UI shows `Up`
-- verify system VM deployment reaches `Running`
+- host status in UI
+- pass condition: host remains `Up`
+
+- primary and secondary storage status
+- pass condition: both remain `Up`
+
+- system VM deployment
+- pass condition: state reaches `Running`
 
 ## After First Guest VM
 
-- verify VM starts and reaches `Running`
-- verify IP assignment in guest details
-- verify console access from CloudStack UI
-- verify outbound connectivity (ping or package update)
+- guest VM lifecycle
+- pass condition: state reaches `Running`
 
-## Sign-off Criteria
+- IP assignment
+- pass condition: guest receives expected subnet IP
 
-Deployment is accepted in this lab when:
+- console test
+- pass condition: console opens reliably
 
-- host remains stable for 24h without agent restart loop
-- at least one system VM and one guest VM are running
-- guest VM has IP + outbound connectivity
+- outbound network test
+- pass condition: guest can reach internet or upstream gateway
+
+## Final Sign-off
+
+Deployment is accepted for this lab if all pass conditions hold for 24 hours with no agent restart loop.

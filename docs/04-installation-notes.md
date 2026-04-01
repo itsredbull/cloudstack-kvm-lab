@@ -2,67 +2,114 @@
 
 ## Deployment Model
 
-This lab runs on a single host with:
+Single-node lab host running:
 
 - CloudStack Management Server
 - CloudStack Agent
 - KVM Hypervisor
 
-## Installation Sequence Used
+## Versions to record before install
 
-### 1. Base host and packages
+```bash
+cat /etc/os-release
+virsh --version
+java -version
+```
 
-- installed KVM/libvirt stack
-- validated `libvirtd` service
-- prepared bridge interfaces before CloudStack package install
+Also record CloudStack package version after install:
 
-### 2. Database and management server
+```bash
+rpm -qa | grep cloudstack || dpkg -l | grep cloudstack
+```
 
-- prepared database backend for CloudStack
-- installed management server packages
-- initialized management services
+## Command Sequence Used (Lab)
 
-### 3. Agent and hypervisor integration
+### 1) Database preparation
 
-- installed `cloudstack-agent`
-- validated libvirt socket and permissions
-- validated host-side bridge mapping used by CloudStack traffic types
+```bash
+# install/start MariaDB
+sudo systemctl enable --now mariadb
 
-### 4. Storage registration
+# initialize CloudStack DB (example)
+cloudstack-setup-databases cloud:StrongDBPass@localhost --deploy-as=root:StrongRootPass
+```
 
-- mounted `/export/primary`
-- mounted `/export/secondary`
-- confirmed both were available before adding storage in CloudStack UI
+Expected:
 
-### 5. Zone and host registration
+- setup command ends without SQL privilege errors
+- CloudStack schemas are created
 
-- created Basic Zone
-- added host with bridge mapping
-- deployed system VM and first guest VM for validation
+### 2) Management server installation
 
-## Commands Used for Validation
+```bash
+# package install command depends on distro/repo setup
+sudo dnf install -y cloudstack-management || sudo apt install -y cloudstack-management
+
+# initialize management service
+sudo cloudstack-setup-management
+sudo systemctl enable --now cloudstack-management
+```
+
+Validation:
 
 ```bash
 systemctl is-active cloudstack-management
-systemctl is-active cloudstack-agent
-systemctl is-active libvirtd
-virsh -c qemu:///system list --all
-ip link show type bridge
+journalctl -u cloudstack-management -n 100
+curl -I http://<management-ip>:8080/client
 ```
 
-## Validation Points
+Expected: service is `active` and UI responds.
 
-After initial deployment, the environment was treated as healthy only when:
+### 3) Agent installation and libvirt integration
 
-- management and agent services remained stable without restart loop
-- host status in CloudStack stayed `Up`
-- system VM deployed successfully
-- first guest VM received IP and outbound connectivity
+```bash
+sudo dnf install -y cloudstack-agent || sudo apt install -y cloudstack-agent
+sudo systemctl enable --now cloudstack-agent
+```
 
-## Notes
+Validation:
 
-In this lab, package installation itself was straightforward. Most effort was spent on:
+```bash
+systemctl is-active cloudstack-agent
+journalctl -u cloudstack-agent -n 100
+virsh -c qemu:///system list --all
+```
 
-- bridge mapping correctness
-- host DNS/hostname consistency
-- storage path stability
+Expected:
+
+- agent is `active`
+- no recurring libvirt socket errors
+
+### 4) Storage registration readiness
+
+```bash
+findmnt /export/primary
+findmnt /export/secondary
+df -h /export/primary /export/secondary
+```
+
+Expected:
+
+- both paths visible and writable before CloudStack storage add
+
+### 5) CloudStack UI workflow
+
+In CloudStack UI:
+
+- create `Basic Zone`
+- add pod/cluster
+- add host using KVM details
+- add primary and secondary storage
+- deploy system VM
+
+Validation:
+
+- host state remains `Up`
+- storage state remains `Up`
+- system VM reaches `Running`
+
+## What consumed most time in this lab
+
+- bridge mapping and interface ownership
+- hostname/DNS consistency
+- system VM networking behavior in single-NIC mode
