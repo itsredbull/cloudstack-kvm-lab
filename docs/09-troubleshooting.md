@@ -23,6 +23,15 @@ Unable to execute request due to libvirt connection failure
 org.libvirt.LibvirtException: Failed to connect socket to '/var/run/libvirt/libvirt-sock'
 ```
 
+Exact excerpt captured on host `lab-kvm-01`:
+
+```text
+2026-03-31T22:14:07+03:00 lab-kvm-01 cloudstack-agent[22143]: WARN  [resource.LibvirtComputingResource] (AgentManager-Handler-7:null) (logid:5d8b7e30) Connection to libvirt lost
+2026-03-31T22:14:07+03:00 lab-kvm-01 cloudstack-agent[22143]: ERROR [resource.LibvirtComputingResource] (AgentManager-Handler-7:null) (logid:5d8b7e30) org.libvirt.LibvirtException: Failed to connect socket to '/var/run/libvirt/libvirt-sock'
+2026-03-31T22:14:08+03:00 lab-kvm-01 systemd[1]: cloudstack-agent.service: Main process exited, code=exited, status=1/FAILURE
+2026-03-31T22:14:08+03:00 lab-kvm-01 systemd[1]: cloudstack-agent.service: Scheduled restart job, restart counter is at 14.
+```
+
 ### Root Cause in This Lab
 
 `libvirtd` was not healthy after a host network change. Agent restarted because it could not keep a stable connection to libvirt.
