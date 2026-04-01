@@ -1,0 +1,35 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Temp files
+*.tmp
+*.bak
+
+# Shell script artifacts
+*.out
+
+# Environment files (if you add later)
+.env
+.env.*
+
+# Terraform (if you add later)
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Ansible (if you add later)
+*.retry
+
+# Python (if ever added)
+__pycache__/
+*.pyc
