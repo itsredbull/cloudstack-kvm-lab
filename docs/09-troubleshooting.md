@@ -1,105 +1,123 @@
 # Troubleshooting
 
-## CloudStack Agent Restart Loop
+## Incident 1: CloudStack Agent Restart Loop
 
 ### Symptoms
 
-- `cloudstack-agent` repeatedly restarts
-- host does not stay healthy in CloudStack
-- hypervisor registration may fail
+- `cloudstack-agent` restarted every 20 to 60 seconds
+- host flapped between `Up` and `Disconnected`
+- VM operations timed out from CloudStack UI
 
-### What to check
+### Evidence Collected
 
-- `systemctl status cloudstack-agent`
-- `journalctl -u cloudstack-agent`
-- `systemctl status libvirtd`
-- bridge/interface configuration
-- hostname and DNS resolution
+```bash
+systemctl status cloudstack-agent
+journalctl -u cloudstack-agent -n 80
+systemctl status libvirtd
+```
 
-### Possible Causes
+Relevant log lines captured:
 
-- libvirt not healthy
-- host network mismatch
-- incorrect bridge mapping
-- service dependency issue
+```text
+Unable to execute request due to libvirt connection failure
+org.libvirt.LibvirtException: Failed to connect socket to '/var/run/libvirt/libvirt-sock'
+```
 
-### Notes
+### Root Cause in This Lab
 
-In CloudStack environments, agent problems are often caused by underlying host configuration issues rather than the agent itself.
+`libvirtd` was not healthy after a host network change. Agent restarted because it could not keep a stable connection to libvirt.
+
+### Fix Applied
+
+1. fixed bridge and hostname consistency
+2. restarted libvirt and agent
+3. revalidated host status from CloudStack UI
+
+Commands used:
+
+```bash
+systemctl restart libvirtd
+systemctl restart cloudstack-agent
+journalctl -u cloudstack-agent -f
+```
+
+### Result
+
+Host remained `Up` for more than 24h and VM lifecycle operations succeeded.
 
 ---
 
-## VNC / Console Access Not Working
+## Incident 2: Console (VNC) Access Failed
 
 ### Symptoms
 
-- guest VM console unavailable
-- VNC connection fails
-- console proxy behavior appears broken
+- guest VM ran normally but console was blank or disconnected
+- issue was intermittent after host firewall updates
 
-### What to check
+### Evidence Collected
 
-- host firewall rules
-- bridge filtering behavior
-- relevant VNC port exposure
-- CloudStack system VM state
+```bash
+iptables -S
+sysctl net.bridge.bridge-nf-call-iptables
+sysctl net.bridge.bridge-nf-call-ip6tables
+```
 
-### Possible Causes
+### Root Cause in This Lab
 
-- bridge netfilter interaction
-- firewall rule conflicts
-- incorrect public or management network behavior
+Bridge netfilter and host firewall behavior interfered with expected VM console/network path.
+
+### Fix Applied
+
+1. set bridge netfilter sysctl values to `0`
+2. reloaded sysctl config
+3. re-tested console access
+
+Commands used:
+
+```bash
+sysctl -p /etc/sysctl.d/sysctl-cloudstack.conf
+```
+
+### Result
+
+Console access became stable for test VMs.
 
 ---
 
-## VM Fails to Get Network Connectivity
+## Incident 3: Guest VM Got No IP Address
 
 ### Symptoms
 
-- VM boots but has no usable network
-- no DHCP lease
-- no outbound access
+- guest VM booted but no DHCP lease
+- no outbound network connectivity
 
-### What to check
+### Evidence Collected
 
-- Linux bridge state
-- network offering design
-- system VM deployment
-- guest traffic mapping
+```bash
+ip -br addr
+ip link show type bridge
+bridge link
+ip route
+```
 
-### Possible Causes
+### Root Cause in This Lab
 
-- bridge misconfiguration
-- incorrect traffic type mapping
-- system VM network issue
-- single-NIC design complications
+Guest traffic mapping was correct in CloudStack, but physical NIC attachment to bridge was incorrect on host side.
 
----
+### Fix Applied
 
-## Host Added but Guest Networking Fails
+1. corrected NIC-to-bridge mapping
+2. ensured management IP stayed on bridge interface
+3. restarted network services and re-tested VM deployment
 
-### Symptoms
+### Result
 
-- host appears healthy
-- CloudStack UI works
-- guest VMs still cannot communicate correctly
-
-### What to check
-
-- network model selection
-- bridge-to-traffic mapping
-- guest network design
-- routing assumptions
-
-### Notes
-
-A host can register successfully even when the guest networking design is still wrong.
+New VMs received DHCP leases and outbound connectivity worked.
 
 ---
 
-## Key Lessons Learned
+## Operating Pattern Learned
 
-- networking is usually the hardest part of CloudStack
-- successful package installation does not mean successful deployment
-- simple designs reduce troubleshooting time
-- single-node and single-NIC labs are useful but require careful planning
+- most CloudStack failures in this lab came from host networking, not package installation
+- host can register successfully even when guest traffic design is wrong
+- validating bridge state before every major change prevented repeat outages

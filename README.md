@@ -15,6 +15,19 @@ This lab was built to simulate real VPS/cloud infrastructure.
 - Deployment model: single-node CloudStack
 - Network approach: bridge-based networking
 
+## Lab Snapshot (2026-03-31)
+
+- Host OS: AlmaLinux 9
+- CloudStack: 4.19.x (management + agent)
+- Zone Type: Basic Zone
+- Physical NIC: `enp1s0`
+- Management bridge: `cloudbr0`
+- Guest bridge: `cloudbr1` (optional)
+- Management subnet: `10.40.10.0/24`
+- Guest subnet: `10.40.20.0/24`
+- Primary storage path: `/export/primary`
+- Secondary storage path: `/export/secondary`
+
 ## Project Goals
 
 - Build a working CloudStack lab on KVM/libvirt
@@ -72,8 +85,6 @@ The goal of this design is to understand CloudStack fundamentals and infrastruct
 - [Future Improvements](docs/10-future-improvements.md)
 
 ## Why this project matters
-
-Many DevOps portfolios only show application deployment and container demos.
 
 This project demonstrates infrastructure-level skills:
 - virtualization
